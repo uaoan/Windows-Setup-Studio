@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta http-equiv="X-UA-Compatible" content="IE=edge" />
+<meta charset="utf-8" />
+<title>安装向导制作器</title>
+<style>
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-size: 13px; color: #0f172a;
+  background: #eff3fb;
+  -ms-user-select: none; user-select: none;
+}
+body.light { background: linear-gradient(145deg, #eef3ff 0%, #f8faff 42%, #e8efff 100%); }
+body.dark  { background: linear-gradient(145deg, #060a14 0%, #0c1322 52%, #070b16 100%); color: #e8eff9; }
+
+#bgfx { position: fixed; left: 0; top: 0; right: 0; bottom: 0; overflow: hidden; z-index: 0; }
+.blob { position: absolute; border-radius: 50%; }
+.b1 { width: 520px; height: 520px; left: -140px; top: -180px; background: radial-gradient(closest-side, rgba(129,140,248,0.34), rgba(129,140,248,0)); }
+.b2 { width: 620px; height: 620px; right: -180px; top: -220px; background: radial-gradient(closest-side, rgba(56,189,248,0.26), rgba(56,189,248,0)); }
+.b3 { width: 560px; height: 560px; left: 28%; bottom: -300px; background: radial-gradient(closest-side, rgba(167,139,250,0.24), rgba(167,139,250,0)); }
+body.dark .b1 { background: radial-gradient(closest-side, rgba(99,102,241,0.30), rgba(99,102,241,0)); }
+body.dark .b2 { background: radial-gradient(closest-side, rgba(14,165,233,0.20), rgba(14,165,233,0)); }
+body.dark .b3 { background: radial-gradient(closest-side, rgba(139,92,246,0.20), rgba(139,92,246,0)); }
+
+#app { position: relative; z-index: 1; height: 100%; }
+
+/* ---------------- 顶栏 ---------------- */
+.topbar { height: 56px; position: relative; padding: 0 14px 0 18px; }
+.topbar .brand { position: absolute; left: 18px; top: 10px; height: 36px; }
+.topbar .logoimg { width: 34px; height: 34px; float: left; margin-right: 10px; }
+.bname { font-size: 14.5px; font-weight: bold; letter-spacing: 0.2px; line-height: 19px; }
+.bsub { font-size: 9.5px; letter-spacing: 2.4px; color: #8b9ab0; line-height: 12px; }
+body.dark .bsub { color: #6f819c; }
+
+.winbtns { position: absolute; right: 12px; top: 12px; }
+.wbtn {
+  width: 34px; height: 30px; margin-left: 4px; border: 0; border-radius: 8px;
+  background: transparent; color: #64748b; cursor: pointer; padding: 0;
+}
+.wbtn:hover { background: rgba(148,163,184,0.18); color: #0f172a; }
+.wbtn.close:hover { background: #ef4444; color: #ffffff; }
+body.dark .wbtn { color: #a9b8cd; }
+body.dark .wbtn:hover { background: rgba(148,163,184,0.16); color: #fff; }
+.wbtn svg { width: 13px; height: 13px; }
+
+/* ---------------- 左侧栏 ---------------- */
+.rail {
+  position: absolute; left: 18px; top: 58px; bottom: 18px; width: 232px;
+  background: rgba(255,255,255,0.74);
+  border: 1px solid rgba(148,163,184,0.22);
+  border-radius: 20px;
+  box-shadow: 0 24px 50px -30px rgba(30,41,59,0.40);
+  overflow: hidden;
+}
+body.dark .rail { background: rgba(17,24,39,0.72); border-color: rgba(148,163,184,0.14); box-shadow: 0 24px 50px -28px rgba(0,0,0,0.7); }
+
+.railhead { padding: 18px 16px 12px 18px; }
+.railbadge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 10px; letter-spacing: 1px;
+  color: #6366f1; background: rgba(99,102,241,0.10); border: 1px solid rgba(99,102,241,0.22); }
+body.dark .railbadge { color: #a5b4fc; background: rgba(99,102,241,0.14); border-color: rgba(99,102,241,0.3); }
+
+.nav { padding: 6px 12px; }
+.navitem { position: relative; height: 44px; line-height: 44px; border-radius: 12px; margin-bottom: 4px; padding-left: 42px; cursor: pointer; color: #42506b; font-size: 13px; }
+.navitem svg { position: absolute; left: 14px; top: 13px; width: 18px; height: 18px; }
+.navitem:hover { background: rgba(99,102,241,0.08); color: #312e81; }
+body.dark .navitem { color: #b9c6da; }
+body.dark .navitem:hover { background: rgba(99,102,241,0.14); color: #fff; }
+.navitem.on {
+  color: #ffffff;
+  background: linear-gradient(100deg, #4f46e5 0%, #7c3aed 62%, #9333ea 100%);
+  box-shadow: 0 12px 24px -14px rgba(79,70,229,0.9);
+}
+.navitem.on svg { color: #ffffff; }
+.navitem .dot { position: absolute; right: 12px; top: 18px; width: 6px; height: 6px; border-radius: 6px; background: #a5b4fc; }
+
+.railfoot { position: absolute; left: 14px; right: 14px; bottom: 14px; }
+.btn {
+  display: block; width: 100%; height: 38px; line-height: 38px; border: 0; border-radius: 11px;
+  font-family: inherit; font-size: 12.5px; cursor: pointer; text-align: center; padding: 0;
+}
+.btn.primary { color: #fff; background: linear-gradient(100deg, #4f46e5, #7c3aed); box-shadow: 0 10px 22px -12px rgba(79,70,229,0.9); }
+.btn.primary:hover { background: linear-gradient(100deg, #4338ca, #6d28d9); }
+.btn.ghost { color: #475569; background: rgba(255,255,255,0.9); border: 1px solid rgba(148,163,184,0.34); }
+.btn.ghost:hover { border-color: #6366f1; color: #4338ca; }
+body.dark .btn.ghost { background: rgba(30,41,59,0.7); border-color: rgba(148,163,184,0.22); color: #cbd5e1; }
+body.dark .btn.ghost:hover { border-color: #818cf8; color: #e0e7ff; }
+.railfoot .pair { margin-top: 8px; }
+.railfoot .pair .btn { float: left; width: 48%; }
+.railfoot .pair .btn + .btn { margin-left: 4%; }
+.verline { margin-top: 12px; text-align: center; font-size: 10px; color: #94a3b8; letter-spacing: 0.4px; }
+
+/* ---------------- 主区 ---------------- */
+.main { position: absolute; left: 268px; right: 18px; top: 58px; bottom: 18px; overflow-y: auto; overflow-x: hidden; padding-right: 4px; }
+.wrap { max-width: 1660px; margin: 0 auto; }
+.pagehead { padding: 4px 2px 14px 2px; }
+.ptitle { font-size: 23px; font-weight: bold; letter-spacing: -0.2px; }
+.psub { margin-top: 5px; font-size: 12px; color: #7b8aa3; }
+body.dark .psub { color: #93a3ba; }
+.pagehead .right { float: right; margin-top: -34px; }
+
+.card {
+  background: rgba(255,255,255,0.80);
+  border: 1px solid rgba(148,163,184,0.20);
+  border-radius: 18px;
+  box-shadow: 0 20px 44px -30px rgba(30,41,59,0.42);
+  margin-bottom: 16px;
+}
+body.dark .card { background: rgba(22,32,52,0.82); border-color: rgba(148,163,184,0.13); box-shadow: 0 20px 44px -28px rgba(0,0,0,0.85); }
+body.dark .ctitle, body.dark .ptitle, body.dark .prow .pn, body.dark .hrow .hn, body.dark .stat .v, body.dark .aboutname { color: #eef3fb; }
+.cardpad { padding: 16px 18px 18px 18px; }
+.ctitle { font-size: 14px; font-weight: bold; }
+.csub { margin-top: 3px; font-size: 11px; color: #8b9ab0; }
+body.dark .csub { color: #7f90a8; }
+
+/* Hero */
+.hero {
+  position: relative; height: 150px; border-radius: 22px; overflow: hidden; margin-bottom: 16px;
+  background: linear-gradient(112deg, #4f46e5 0%, #6d28d9 45%, #8b5cf6 75%, #a855f7 100%);
+  box-shadow: 0 26px 50px -26px rgba(79,70,229,0.75);
+}
+.hero .ring { position: absolute; border-radius: 50%; border: 1px solid rgba(255,255,255,0.22); }
+.r1 { width: 330px; height: 330px; right: -80px; top: -120px; }
+.r2 { width: 460px; height: 460px; right: -150px; top: -190px; border-color: rgba(255,255,255,0.13); }
+.r3 { width: 150px; height: 150px; left: 46%; bottom: -90px; background: radial-gradient(closest-side, rgba(255,255,255,0.20), rgba(255,255,255,0)); border: 0; }
+.hero .hcontent { position: relative; padding: 18px 24px; }
+.hbadge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 10px; letter-spacing: 1.2px; color: #e9e6ff; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.22); }
+.htitle { margin-top: 9px; font-size: 25px; font-weight: bold; color: #ffffff; letter-spacing: -0.4px; }
+.hsub { margin-top: 5px; font-size: 11.5px; color: rgba(255,255,255,0.82); width: 520px; line-height: 18px; }
+.hstats { position: absolute; right: 22px; top: 20px; width: 320px; }
+.hstat { display: inline-block; width: 31.5%; margin-left: 1.5%; padding: 10px 10px; border-radius: 12px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.28); vertical-align: top; }
+.hstat .v { font-size: 17px; font-weight: bold; color: #ffffff; white-space: nowrap; }
+.hstat .v .u { font-size: 10px; font-weight: bold; margin-left: 2px; opacity: 0.86; }
+.hstat .k { margin-top: 2px; font-size: 10px; color: rgba(255,255,255,0.78); }
+.hact { position: absolute; right: 24px; bottom: 18px; }
+.hbtn { display: inline-block; height: 40px; line-height: 40px; padding: 0 22px; border-radius: 12px; background: #ffffff; color: #4338ca; font-weight: bold; font-size: 12.5px; cursor: pointer; box-shadow: 0 12px 22px -12px rgba(0,0,0,0.5); }
+.hbtn:hover { background: #f5f3ff; }
+.hbtn2 { display: inline-block; height: 40px; line-height: 40px; padding: 0 16px; margin-right: 8px; border-radius: 12px; color: #fff; font-size: 12px; cursor: pointer; border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.10); }
+.hbtn2:hover { background: rgba(255,255,255,0.2); }
+
+/* stats row */
+.stats { margin-bottom: 12px; }
+.stat { display: inline-block; width: 32.2%; margin-right: 1.7%; padding: 10px 13px; vertical-align: top; }
+.stat:last-child { margin-right: 0; }
+.stat .ico { width: 36px; height: 36px; border-radius: 11px; float: left; margin-right: 12px; text-align: center; line-height: 36px; color: #fff; }
+.stat .v { font-size: 18px; font-weight: bold; line-height: 22px; }
+.stat .k { font-size: 11px; color: #8b9ab0; margin-top: 1px; }
+
+/* two columns */
+.colL { width: 65.2%; float: left; }
+.colR { width: 33.4%; float: right; }
+.colR .card:last-child { margin-bottom: 0; }
+.clear { clear: both; }
+
+/* form */
+.frow { margin-bottom: 9px; }
+.flabel { font-size: 11px; color: #7b8aa3; margin-bottom: 5px; }
+body.dark .flabel { color: #8fa0b8; }
+.inp {
+  width: 100%; height: 38px; line-height: 38px; padding: 0 12px; font-family: inherit; font-size: 12.5px;
+  border: 1px solid rgba(148,163,184,0.36); border-radius: 10px; background: #ffffff; color: #0f172a; outline: none;
+}
+.inp:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.14); }
+body.dark .inp { background: rgba(11,18,31,0.85); border-color: rgba(148,163,184,0.24); color: #e8eff9; }
+.inp[readonly] { color: #64748b; background: rgba(248,250,252,0.9); }
+body.dark .inp[readonly] { background: rgba(11,18,31,0.6); color: #9fb0c6; }
+.two { overflow: visible; zoom: 1; }
+.two:after { content: ""; display: block; clear: both; height: 0; }
+.two .cell { float: left; width: 48.5%; }
+.two .cell + .cell { margin-left: 3%; }
+.pickrow { overflow: hidden; }
+.pickrow .inp { float: left; width: 76%; }
+.pickrow .mini { float: right; width: 22%; height: 38px; line-height: 36px; border-radius: 10px; text-align: center; cursor: pointer;
+  border: 1px solid rgba(99,102,241,0.35); color: #4f46e5; background: rgba(99,102,241,0.06); font-size: 11.5px; }
+.pickrow .mini:hover { background: rgba(99,102,241,0.13); }
+.dd { position: relative; z-index: 60; }
+.ddface { height: 38px; line-height: 36px; padding: 0 30px 0 12px; font-size: 12.5px; color: #334155; background: #fff;
+  border: 1px solid rgba(148,163,184,0.36); border-radius: 10px; cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ddface:hover { border-color: rgba(99,102,241,0.55); }
+.ddface i { position: absolute; right: 12px; top: 0; font-style: normal; color: #94a3b8; font-size: 12px; line-height: 36px; }
+body.dark .ddface { background: rgba(11,18,31,0.85); border-color: rgba(148,163,184,0.24); color: #e8eff9; }
+.ddmenu { display: none; position: fixed; left: 0; top: 0; z-index: 300; background: #fff; border-radius: 12px;
+  border: 1px solid rgba(148,163,184,0.24); box-shadow: 0 18px 44px rgba(15,23,42,0.16); padding: 5px; max-height: 210px; overflow: auto; }
+body.dark .ddmenu { background: #111c2e; border-color: rgba(148,163,184,0.2); }
+.dditem { height: 32px; line-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 12px; color: #334155;
+  cursor: pointer; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dditem:hover { background: #eef2ff; }
+.dditem.on { background: #4f46e5; color: #fff; }
+body.dark .dditem { color: #cbd5e1; }
+body.dark .dditem:hover { background: rgba(99,102,241,0.16); }
+.ddempty { padding: 10px; font-size: 12px; color: #94a3b8; }
+.steps { display: block; margin-top: 0; overflow: hidden; padding: 12px 16px; }
+.sitem { float: left; width: 32%; }
+.sitem.last { width: 34%; }
+.sno { float: left; width: 34px; height: 34px; line-height: 34px; text-align: center; border-radius: 10px; font-size: 12px; font-weight: bold; color: #fff; background: linear-gradient(135deg,#4f46e5,#7c3aed); margin-right: 12px; }
+.stxt { float: left; width: 78%; }
+.sn { font-size: 12.5px; font-weight: bold; color: #1e293b; }
+.sd { font-size: 10.5px; color: #7b8aa3; margin-top: 3px; line-height: 15px; }
+body.dark .sn { color: #e8eff9; }
+body.dark .sd { color: #8fa0b8; }
+body.dark .pickrow .mini { color: #a5b4fc; border-color: rgba(129,140,248,0.4); background: rgba(99,102,241,0.12); }
+
+/* switches */
+.swgrid { margin-top: 2px; }
+.switem { display: inline-block; width: 47%; margin-right: 2%; margin-bottom: 8px; vertical-align: top; padding: 8px 8px 8px 11px;
+  border-radius: 11px; border: 1px solid rgba(148,163,184,0.22); background: rgba(255,255,255,0.5); }
+body.dark .switem { background: rgba(11,18,31,0.45); border-color: rgba(148,163,184,0.16); }
+.switem:last-child { margin-right: 0; }
+.swtxt { float: left; width: 74%; }
+.swtxt .n { font-size: 12px; font-weight: bold; }
+.swtxt .d { margin-top: 2px; font-size: 10px; color: #8b9ab0; line-height: 14px; }
+.sw { float: right; width: 38px; height: 21px; border-radius: 12px; background: #dbe2ee; position: relative; cursor: pointer; margin-top: 4px; }
+.sw i { position: absolute; left: 2px; top: 2px; width: 17px; height: 17px; border-radius: 10px; background: #fff; box-shadow: 0 2px 5px rgba(15,23,42,0.25); }
+.sw.on { background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+.sw.on i { left: 19px; }
+
+/* build card */
+.buildring { text-align: center; padding: 6px 0 2px 0; position: relative; }
+.buildring svg.ringsvg { display: inline-block; width: 120px; height: 120px; vertical-align: top; }
+.buildring svg.defs { display: none; width: 0; height: 0; }
+.ringtxt { position: absolute; left: 0; right: 0; top: 46px; text-align: center; }
+.ringpct { font-size: 21px; font-weight: bold; color: #4338ca; line-height: 26px; white-space: nowrap; }
+body.dark .ringpct { color: #a5b4fc; }
+.ringsub { font-size: 9px; color: #8b9ab0; letter-spacing: 0.6px; line-height: 11px; }
+.bstatus { text-align: center; font-size: 11px; color: #64748b; margin: 6px 0 12px 0; height: 16px; }
+body.dark .bstatus { color: #9fb0c6; }
+#btnBuild { margin-bottom: 0; }
+.brow { margin-bottom: 12px; white-space: nowrap; }
+.brow .btn { display: inline-block; vertical-align: top; width: 100%; }
+.brow #btnOpen { display: none; width: 34%; margin-left: 2%; }
+.log { height: 142px; overflow-y: auto; overflow-x: hidden; word-wrap: break-word; white-space: normal; border-radius: 12px; padding: 10px 12px; background: #0f172a; color: #a9b8cf; font-family: Consolas, "Microsoft YaHei UI", monospace; font-size: 11px; line-height: 17px; -ms-overflow-style: none; }
+.log .ok { color: #34d399; }
+body.dark .log { background: rgba(5,9,17,0.85); }
+.tplstrip { margin-top: 12px; }
+.tplmini { float: left; width: 17.8%; height: 44px; margin-right: 2.2%; border-radius: 8px; background: #0f172a; position: relative; overflow: hidden; cursor: pointer; vertical-align: top; }
+.tplmini:last-child { margin-right: 0; }
+.tplmini.sm { height: 36px; }
+.tplmini i { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; }
+.tplmini b { position: absolute; left: 40%; top: 11px; width: 48%; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.55); }
+.tplmini b + b { top: 21px; width: 34%; background: rgba(255,255,255,0.28); }
+.tplmini.on { outline: 2px solid #6366f1; }
+
+/* template grid */
+.tplgrid { overflow: hidden; }
+.tplcard { float: left; width: 18.4%; margin: 0 2% 16px 0; cursor: pointer; }
+.tplcard.last { margin-right: 0; }
+.thumb { position: relative; height: 116px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(15,23,42,0.08); }
+.thumb .side { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; }
+.thumb .head { position: absolute; left: 34%; top: 0; right: 0; height: 22%; }
+.thumb .ln { position: absolute; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.55); }
+.thumb .pill { position: absolute; right: 8%; bottom: 12%; width: 24%; height: 12px; border-radius: 6px; }
+.tplcard .nm { margin-top: 7px; font-size: 12px; font-weight: bold; }
+.tplcard .ds { margin-top: 2px; font-size: 10px; color: #8b9ab0; }
+.tplcard.on .thumb { outline: 2px solid #6366f1; outline-offset: -1px; }
+
+/* project list */
+.plist { overflow: hidden; }
+.prow { position: relative; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.2); background: rgba(255,255,255,0.55); margin-bottom: 9px; cursor: pointer; }
+body.dark .prow { background: rgba(11,18,31,0.5); border-color: rgba(148,163,184,0.14); }
+.prow:hover { border-color: rgba(99,102,241,0.55); }
+.prow.on { border-color: #6366f1; background: rgba(99,102,241,0.08); }
+.prow .pn { font-size: 13px; font-weight: bold; }
+.prow .pm { margin-top: 3px; font-size: 10.5px; color: #8b9ab0; }
+.prow .pa { position: absolute; right: 12px; top: 13px; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 9px; font-size: 10px; color: #4f46e5; background: rgba(99,102,241,0.10); margin-left: 6px; }
+body.dark .tag { color: #a5b4fc; background: rgba(99,102,241,0.16); }
+.smallbtn { display: inline-block; height: 28px; line-height: 26px; padding: 0 10px; border-radius: 8px; font-size: 10.5px; cursor: pointer;
+  border: 1px solid rgba(148,163,184,0.35); color: #475569; background: #fff; }
+.smallbtn:hover { border-color: #6366f1; color: #4338ca; }
+.smallbtn.danger { color: #dc2626; border-color: rgba(220,38,38,0.35); }
+.smallbtn.danger:hover { background: #dc2626; color: #fff; border-color: #dc2626; }
+body.dark .smallbtn { background: rgba(30,41,59,0.7); color: #cbd5e1; border-color: rgba(148,163,184,0.25); }
+
+/* history */
+.hrow { padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,0.2); margin-bottom: 9px; cursor: pointer; background: rgba(255,255,255,0.55); }
+body.dark .hrow { background: rgba(11,18,31,0.5); border-color: rgba(148,163,184,0.14); }
+.hrow.on { border-color: #6366f1; background: rgba(99,102,241,0.08); }
+.hrow .hn { font-size: 12.5px; font-weight: bold; }
+.hrow .hm { font-size: 10.5px; color: #8b9ab0; margin-top: 3px; }
+.kv { margin-bottom: 8px; }
+.kv .k { display: inline-block; width: 74px; color: #8b9ab0; font-size: 10.5px; vertical-align: top; }
+.kv .v { display: inline-block; width: 78%; font-size: 11.5px; word-break: break-all; vertical-align: top; }
+
+/* settings */
+.setrow { padding: 14px 0; border-bottom: 1px dashed rgba(148,163,184,0.28); }
+.setrow:last-child { border-bottom: 0; }
+.setrow .t { font-size: 12.5px; font-weight: bold; }
+.setrow .d { margin-top: 3px; font-size: 10.5px; color: #8b9ab0; }
+.setrow .ctrl { float: right; margin-top: 4px; }
+.themepick { overflow: hidden; margin-top: 12px; }
+.themebox { float: left; width: 47%; height: 92px; border-radius: 13px; cursor: pointer; border: 2px solid transparent; padding: 12px; }
+.themebox.l { background: linear-gradient(135deg, #f8faff, #e8efff); }
+.themebox.d { background: linear-gradient(135deg, #0d1424, #060a14); margin-left: 6%; }
+.themebox .tt { font-size: 11.5px; font-weight: bold; }
+.themebox.l .tt { color: #1e293b; }
+.themebox.d .tt { color: #e8eff9; }
+.themebox .bar { margin-top: 10px; height: 8px; border-radius: 4px; width: 70%; background: linear-gradient(90deg, #4f46e5, #7c3aed); }
+.themebox.d .bar { background: linear-gradient(90deg, #6366f1, #a855f7); }
+.themebox.on { border-color: #6366f1; }
+
+/* about */
+.aboutlogo { width: 84px; height: 84px; float: left; margin-right: 20px; }
+.aboutname { font-size: 26px; font-weight: bold; }
+.aboutver { font-size: 11px; color: #8b9ab0; letter-spacing: 1.4px; margin-top: 4px; }
+.aboutdesc { margin-top: 10px; font-size: 12px; line-height: 20px; color: #64748b; width: 86%; }
+body.dark .aboutdesc { color: #a9b8cd; }
+.feat { margin-top: 14px; }
+.featitem { display: inline-block; width: 48.5%; margin: 0 1% 9px 0; font-size: 11.5px; color: #475569; vertical-align: top; }
+body.dark .featitem { color: #b9c6da; }
+.featitem .dot2 { display: inline-block; width: 6px; height: 6px; border-radius: 6px; background: #6366f1; margin-right: 8px; vertical-align: 2px; }
+
+/* toast + modal */
+#toast { position: fixed; left: 0; right: 0; bottom: 26px; text-align: center; z-index: 99; pointer-events: none; }
+.toastbox { display: inline-block; padding: 10px 18px; border-radius: 12px; font-size: 12px; color: #fff; background: rgba(15,23,42,0.9); box-shadow: 0 16px 30px -18px rgba(0,0,0,0.7); }
+.toastbox.ok { background: linear-gradient(90deg, #059669, #10b981); }
+.toastbox.err { background: linear-gradient(90deg, #dc2626, #ef4444); }
+
+#mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(15,23,42,0.42); z-index: 90; display: none; }
+#mask.show { display: block; }
+.modal { position: absolute; left: 50%; top: 50%; width: 430px; margin-left: -215px; margin-top: -110px; background: #fff; border-radius: 18px; box-shadow: 0 40px 80px -30px rgba(15,23,42,0.55); padding: 24px; }
+body.dark .modal { background: #131b2b; color: #e8eff9; }
+.modal .mt { font-size: 16px; font-weight: bold; }
+.modal .mb { margin-top: 10px; font-size: 12px; line-height: 20px; color: #64748b; }
+body.dark .modal .mb { color: #a9b8cd; }
+.modal .mf { margin-top: 20px; text-align: right; }
+.modal .mf .btn { display: inline-block; width: 96px; height: 36px; line-height: 36px; margin-left: 8px; }
+.modal .mf .btn.danger { background: linear-gradient(90deg, #dc2626, #ef4444); color: #fff; }
+.modal .mf .btn.ghost { display: inline-block; }
+.modal .ic { width: 34px; height: 34px; border-radius: 10px; background: rgba(220,38,38,0.10); color: #dc2626; text-align: center; line-height: 34px; float: left; margin-right: 12px; }
+.modal .ic.info { background: rgba(99,102,241,0.10); color: #4f46e5; }
+
+@media screen and (min-width: 1800px) {
+  .wrap { max-width: 1920px; }
+  .steps { display: block; }
+  .topbar { height: 64px; }
+  .rail { top: 66px; width: 262px; left: 22px; }
+  .main { left: 302px; top: 66px; }
+  .railhead { padding: 22px 18px 14px 20px; }
+  .navitem { height: 50px; line-height: 50px; font-size: 14.5px; padding-left: 46px; }
+  .navitem svg { left: 16px; top: 16px; width: 19px; height: 19px; }
+  .ptitle { font-size: 29px; }
+  .psub { font-size: 13px; }
+  .hero { height: 226px; }
+  .htitle { font-size: 34px; }
+  .hsub { font-size: 13.5px; width: 760px; line-height: 22px; }
+  .hstat { padding: 16px 14px; }
+  .hstat .v { font-size: 19px; }
+  .hstat .k { font-size: 11px; }
+  .hbtn { height: 46px; line-height: 46px; font-size: 14px; padding: 0 26px; }
+  .hbtn2 { height: 46px; line-height: 46px; font-size: 13px; }
+  .stat { padding: 20px 22px; }
+  .stat .ico { width: 44px; height: 44px; line-height: 44px; margin-right: 15px; }
+  .stat .v { font-size: 23px; }
+  .stat .k { font-size: 12px; }
+  .cardpad { padding: 24px 26px 26px 26px; }
+  .ctitle { font-size: 16px; }
+  .csub { font-size: 12px; }
+  .inp { height: 42px; line-height: 42px; font-size: 13.5px; }
+  .pickrow .mini { height: 42px; line-height: 40px; font-size: 12.5px; }
+  .flabel { font-size: 12px; }
+  .switem { padding: 13px 14px; }
+  .swtxt .n { font-size: 13px; }
+  .swtxt .d { font-size: 11px; }
+  .tplmini { height: 54px; }
+  .thumb { height: 150px; }
+  .log { height: 210px; font-size: 12px; line-height: 19px; }
+  .btn { height: 43px; line-height: 43px; font-size: 13.5px; }
+  .railfoot .btn { height: 43px; line-height: 43px; }
+}
+</style>
+</head>
+<body class="light" onload="App.boot()">
+<div id="bgfx"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+<div id="app">
+  <div class="topbar" onmousedown="App.drag(event)">
+    <div class="brand">
+      <img class="logoimg" src="app.ico" alt="" />
+      <div class="bname">安装向导制作器</div>
+      <div class="bsub">SETUP STUDIO</div>
+    </div>
+    <div class="winbtns">
+      <button class="wbtn" onclick="App.min()" title="最小化"><svg viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+      <button class="wbtn" id="btnMax" onclick="App.max()" title="最大化"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" stroke="currentColor" stroke-width="1.8" fill="none"/></svg></button>
+      <button class="wbtn close" onclick="App.close()" title="关闭"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7l-10 10" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
+    </div>
+  </div>
+  <div class="rail">
+    <div class="railhead"><span class="railbadge" id="railBadge">专业版 · 本地运行</span></div>
+    <div class="nav" id="nav"></div>
+    <div class="railfoot">
+      <button class="btn primary" onclick="App.newProject()">＋ 新建项目</button>
+      <div class="pair">
+        <button class="btn ghost" onclick="App.importBackup()">导入</button>
+        <button class="btn ghost" onclick="App.exportBackup()">导出</button>
+      </div>
+      <div class="verline">v1.0.0 · YOU MU STUDIO</div>
+    </div>
+  </div>
+  <div class="main" id="main"></div>
+</div>
+<div id="toast"></div>
+<div id="mask"><div class="modal" id="modal"></div></div>
+
+<script type="text/javascript">
+var TPL = [
+ {n:"夜航蓝", d:"深蓝左栏 · 沉稳专业", a:"#6C8AFF", dark:1, layout:0},
+ {n:"极简白", d:"顶部横幅 · 清爽干净", a:"#2563EB", dark:0, layout:1},
+ {n:"翡翠绿", d:"深绿左栏 · 低调高级", a:"#10B981", dark:1, layout:0},
+ {n:"紫罗兰", d:"居中卡片 · 优雅紫调", a:"#8B5CF6", dark:1, layout:2},
+ {n:"晨曦橙", d:"卡片加底栏 · 温暖柔和", a:"#F97316", dark:0, layout:3},
+ {n:"石墨黑", d:"斜切分区 · 极客冷峻", a:"#F43F5E", dark:1, layout:4},
+ {n:"青空蓝", d:"顶部横幅 · 明亮通透", a:"#0EA5E9", dark:0, layout:1},
+ {n:"玫瑰金", d:"居中卡片 · 柔光质感", a:"#E11D48", dark:0, layout:2},
+ {n:"森林绿", d:"左侧品牌栏 · 自然清新", a:"#22C55E", dark:0, layout:0},
+ {n:"赛博霓虹", d:"居中卡片 · 黑底霓虹", a:"#22D3EE", dark:1, layout:2}
+];
+
+var PAGES = [
+ {k:"home", n:"首页", i:"home"},
+ {k:"projects", n:"项目管理", i:"folder"},
+ {k:"history", n:"历史记录", i:"clock"},
+ {k:"templates", n:"模板中心", i:"layers"},
+ {k:"settings", n:"设置中心", i:"gear"},
+ {k:"about", n:"关于软件", i:"info"}
+];
+
+var IC = {
+ home:"M4 11l8-7 8 7M6 10v9h12v-9",
+ folder:"M4 7h5l2 2h9v10H4z",
+ clock:"M12 7v5l3 2M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+ layers:"M12 4l8 4-8 4-8-4 8-4zM4 12l8 4 8-4M4 16l8 4 8-4",
+ gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 3v3M12 18v3M3 12h3M18 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2",
+ info:"M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 10v7M12 7v.5",
+ plus:"M12 6v12M6 12h12",
+ download:"M12 4v10M8 11l4 4 4-4M5 19h14",
+ upload:"M12 18V8M8 11l4-4 4 4M5 5h14",
+ play:"M8 5l10 7-10 7z",
+ trash:"M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13",
+ check:"M5 12l5 5 9-10",
+ x:"M7 7l10 10M17 7l-10 10",
+ minus:"M5 12h14",
+ square:"M6 6h12v12H6z",
+ spark:"M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
+ box:"M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8",
+ file:"M7 3h7l4 4v14H7zM14 3v4h4",
+ refresh:"M20 12a8 8 0 1 1-3-6M20 4v5h-5",
+ rocket:"M5 14l5 5M9 15c0-6 4-9 9-10 1 5-3 8-9 8l-4-4zM6 19l-2 2",
+ sun:"M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 3v2M12 19v2M3 12h2M19 12h2",
+ moon:"M20 14a8 8 0 1 1-9-11 7 7 0 0 0 9 11z",
+ tray:"M4 9h16v9H4zM6 9V6h12v3M9 13h6",
+ power:"M12 5v7M7 7a7 7 0 1 0 10 0",
+ external:"M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"
+};
+
+function icon(n, color, size){
+  var d = IC[n] || IC.box;
+  return "<svg viewBox='0 0 24 24' style='width:" + (size||18) + "px;height:" + (size||18) + "px'><path d='" + d + "' stroke='" + (color||'#6366f1') + "' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>";
+}
+function esc(s){
+  if (s === null || s === undefined) return "";
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function pct(a,b){ return b > 0 ? Math.round(a*100/b) : 0; }
+
+var App = {};
+App.state = null;
+App.page = "home";
+App.histIndex = 0;
+App.projIndex = 0;
+App.log = [];
+App.building = false;
+App.progress = 0;
+App.outPath = "";
+App.modalFn = null;
+
+App.boot = function(){
+  var st = null;
+  try { st = JSON.parse(window.external.GetState()); }
+  catch(e){}
+  if (!st) { document.getElementById("main").innerHTML = "<div class='card cardpad'>界面加载失败，请重新启动程序。</div>"; return; }
+  if (!st.current && st.projects && st.projects.length) {
+    try { st = JSON.parse(window.external.SelectProject(st.projects[0].id)); } catch(e){}
+  }
+  App.apply(st);
+  var q = String(window.location.search || "");
+  var m = /page=([a-z]+)/.exec(q);
+  if (m) { App.page = m[1]; App.renderNav(); App.render(); }
+  App.fitZoom();
+  document.onclick = function(e){
+    e = e || window.event;
+    var t = e.target || e.srcElement, inDd = false;
+    while (t) {
+      if (t.className && ("" + t.className).indexOf("dd") >= 0) { inDd = true; break; }
+      t = t.parentNode;
+    }
+    var m = document.getElementById("ddmenu");
+    if (m && !inDd) m.style.display = "none";
+  };
+  var mainEl = document.getElementById("main");
+  if (mainEl) mainEl.onscroll = function(){ App.ddClose(); };
+  window.onresize = function(){
+    if (App._rz) clearTimeout(App._rz);
+    App._rz = setTimeout(function(){ App.fitZoom(); }, 260);
+  };
+};
+
+App.apply = function(st){
+  App.state = st;
+  var cur = st.current;
+  if (cur) {
+    for (var i=0;i<st.projects.length;i++){ if (st.projects[i].id === cur.id) App.projIndex = i; }
+  }
+  document.body.className = st.dark ? "dark" : "light";
+  App.renderNav();
+  App.render();
+};
+
+App.nav = function(p, el){ App.page = p; App.renderNav(); App.render(); };
+
+App.renderNav = function(){
+  var h = "";
+  for (var i=0;i<PAGES.length;i++){
+    var p = PAGES[i];
+    h += "<div class='navitem " + (App.page===p.k?"on":"") + "' onclick=\"App.nav('" + p.k + "')\">" + icon(p.i, App.page===p.k?"#ffffff":"#8a97ad",18) + p.n + "</div>";
+  }
+  document.getElementById("nav").innerHTML = h;
+  var badge = document.getElementById("railBadge");
+  if (badge && App.state) badge.innerHTML = App.state.dark ? "夜航模式 · 本地运行" : "专业版 · 本地运行";
+};
+
+App.render = function(){
+  var main = document.getElementById("main");
+  if (!App.state) return;
+  var html = "";
+  if (App.page === "home") html = App.homeHtml();
+  else if (App.page === "projects") html = App.projectsHtml();
+  else if (App.page === "history") html = App.historyHtml();
+  else if (App.page === "templates") html = App.templatesHtml();
+  else if (App.page === "settings") html = App.settingsHtml();
+  else if (App.page === "about") html = App.aboutHtml();
+  main.innerHTML = "<div class='wrap'>" + html + "</div>";
+};
+
+App.fitZoom = function(){
+  var w = document.documentElement.clientWidth || 1280;
+  document.body.style.zoom = 1;
+};
+
+/* ---------------------------------------------------------------- 首页 */
+
+App.homeHtml = function(){
+  var S = App.state, p = S.current;
+  var builds = S.history.length;
+  var total = 0;
+  for (var i=0;i<S.history.length;i++) total += S.history[i].size;
+  var h = "";
+  h += "<div class='hero'><div class='ring r1'></div><div class='ring r2'></div><div class='ring r3'></div>";
+  h += "<div class='hcontent'><span class='hbadge'>SINGLE FILE SETUP BUILDER</span>";
+  h += "<div class='htitle'>把软件包，做成专业的安装向导</div>";
+  h += "<div class='hsub'>自动识别目录里的全部 EXE，套用模板，一键生成单文件安装程序。目标电脑无需任何运行环境。</div></div>";
+  h += "<div class='hstats'><div class='hstat'><div class='v'>" + S.projects.length + "</div><div class='k'>项目</div></div>";
+  h += "<div class='hstat'><div class='v'>" + builds + "</div><div class='k'>已生成</div></div>";
+  h += "<div class='hstat'><div class='v'>" + (total>0 ? App.sizeHtml(total) : "0<span class='u'>KB</span>") + "</div><div class='k'>安装包总量</div></div></div>";
+  h += "<div class='hact'>";
+  if (!p) h += "<span class='hbtn2' onclick=\"App.newProject()\">创建第一个项目</span>";
+  h += "<span class='hbtn' onclick=\"App.jumpBuild()\">开始制作 &nbsp;→</span></div></div>";
+
+  h += "<div class='stats'>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#4f46e5,#7c3aed)'>" + icon("folder","#fff",18) + "</div><div class='v'>" + S.projects.length + " 个</div><div class='k'>项目数量</div></div>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#0ea5e9,#22d3ee)'>" + icon("download","#fff",18) + "</div><div class='v'>" + builds + " 次</div><div class='k'>生成次数</div></div>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#f59e0b,#f97316)'>" + icon("box","#fff",18) + "</div><div class='v'>" + (p && p.size>0 ? p.sizeText : "—") + "</div><div class='k'>当前项目体积</div></div>";
+  h += "</div>";
+
+  h += "<div class='colL'>";
+  h += App.projectCard(p);
+  h += "</div><div class='colR'>";
+  h += App.buildCard(p);
+  h += App.templateStrip(p);
+  h += "</div><div class='clear'></div>";
+  if ((document.documentElement.clientWidth || 1280) >= 1800) h += App.stepsHtml();
+  return h;
+  return h;
+};
+
+App.recentHtml = function(){
+  var hs = App.state.history;
+  if (!hs.length) return "";
+  var h = "<div class='card cardpad'><div class='ctitle' style='float:left'>最近生成</div>";
+  h += "<div style='float:right;margin-top:-2px'><span class='smallbtn' onclick=\"App.nav('history')\">全部记录</span></div><div style='clear:both;height:12px'></div><div class='plist'>";
+  for (var i=hs.length-1; i>=0 && i>=hs.length-2; i--){
+    var e = hs[i];
+    h += "<div class='hrow' style='margin-bottom:8px' onclick=\"App.histSelect(" + i + ")\"><div class='hn'>" + esc(e.name) + " <span style='font-weight:normal;color:#8b9ab0'>v" + esc(e.version) + "</span></div>";
+    h += "<div class='hm'>" + esc(e.time) + " · " + e.sizeText + " · " + (e.template+1) + " 号模板</div></div>";
+  }
+  h += "</div></div>";
+  return h;
+};
+
+App.projectCard = function(p){
+  var h = "<div class='card cardpad'><div class='ctitle'>项目信息</div><div class='csub'>修改后自动保存到本机，可随时继续编辑</div>";
+  if (!p){
+    h += "<div style='text-align:center;padding:34px 0 26px 0;color:#94a3b8;font-size:12px'>还没有项目，先创建一个开始配置</div>";
+    h += "<div style='text-align:center'><span class='hbtn' style='color:#4338ca' onclick=\"App.newProject()\">＋ 新建项目</span></div></div>";
+    return h;
+  }
+  h += "<div style='height:14px'></div>";
+  h += "<div class='two'><div class='cell'><div class='frow'><div class='flabel'>软件名称</div><input class='inp' value=\"" + esc(p.name) + "\" onchange=\"App.field('name',this.value)\" /></div></div>";
+  h += "<div class='cell'><div class='frow'><div class='flabel'>版本号</div><input class='inp' value=\"" + esc(p.version) + "\" onchange=\"App.field('version',this.value)\" /></div></div></div>";
+  h += "<div class='two'><div class='cell'><div class='frow'><div class='flabel'>发布者</div><input class='inp' value=\"" + esc(p.publisher) + "\" placeholder='可留空' onchange=\"App.field('publisher',this.value)\" /></div></div>";
+  h += "<div class='cell'><div class='frow'><div class='flabel'>启动程序</div>" + App.exePicker(p) + "</div></div></div>";
+  h += "<div class='frow'><div class='flabel'>程序目录（自动识别全部 EXE）</div><div class='pickrow'><input class='inp' readonly value=\"" + esc((p.source || "未选择目录").split("/").join("\\")) + "\" title=\"" + esc(p.source) + "\" /><span class='mini' onclick=\"App.selectSource()\">选择目录</span></div></div>";
+  h += "<div class='frow'><div class='flabel'>安装包输出目录</div><div class='pickrow'><input class='inp' readonly value=\"" + esc(p.outDir) + "\" title=\"" + esc(p.outDir) + "\" /><span class='mini' onclick=\"App.pickOut()\">更改</span></div></div>";
+  h += "<div style='margin-top:12px;font-size:11px;color:#8b9ab0'>安装选项</div>";
+  h += "<div class='swgrid' style='margin-top:8px'>" + App.sw("allowChangeDir","允许修改安装位置",p.allowChangeDir) + App.sw("desktopShortcut","创建桌面快捷方式",p.desktopShortcut) + App.sw("menuShortcut","创建开始菜单快捷方式",p.menuShortcut) + App.sw("autoLaunch","完成页显示“运行”按钮",p.autoLaunch) + App.sw("autoOverwrite","自动覆盖安装（记住上次目录）",p.autoOverwrite) + "</div>";
+  h += "</div>";
+  return h;
+};
+
+App.sw = function(k, label, on){
+  return "<div class='switem'><div class='sw " + (on?"on":"") + "' onclick=\"App.toggle('" + k + "')\"><i></i></div><div class='swtxt'><div class='n'>" + esc(label) + "</div></div></div>";
+};
+
+App.exeList = function(p){
+  if (!p || !p.source) return [];
+  try { return JSON.parse(window.external.ListExes()) || []; } catch(e){ return []; }
+};
+
+App.exePicker = function(p){
+  var exes = App.exeList(p), cur = p ? p.exe : "";
+  var label = cur ? cur : (exes.length ? "请选择启动程序" : "请先选择程序目录");
+  var h = "<div class='dd'><div class='ddface' id='ddface' onclick=\"App.ddToggle(event)\">" + esc(label) + "<i>▾</i></div>";
+  h += "<div class='ddmenu' id='ddmenu'>";
+  if (!exes.length) h += "<div class='ddempty'>还没有可选程序</div>";
+  for (var i=0;i<exes.length;i++){
+    h += "<div class='dditem " + (exes[i]===cur?"on":"") + "' onclick=\"App.ddPick('" + esc(exes[i]).replace(/'/g,"\\'") + "')\">" + esc(exes[i]) + "</div>";
+  }
+  h += "</div></div>";
+  return h;
+};
+
+App.templateStrip = function(p){
+  var cur = p ? p.template : 0;
+  var h = "<div class='card cardpad'><div class='ctitle' style='float:left'>模板风格</div>";
+  h += "<div style='float:right;margin-top:-2px'><span class='smallbtn' onclick=\"App.nav('templates')\">全部</span></div><div style='clear:both;height:8px'></div>";
+  h += "<div class='tplstrip'>";
+  for (var i=0;i<5;i++){
+    var t = TPL[i];
+    h += "<div class='tplmini sm " + (i===cur?"on":"") + "' title=\"" + esc(t.n) + "\" onclick=\"App.setTemplate(" + i + ")\" style='background:" + (t.dark?"#0d1524":"#f4f7fc") + ";border:1px solid rgba(148,163,184,.3)'>";
+    h += "<i style='background:" + t.a + "'></i><b style='background:" + (t.dark?"rgba(255,255,255,.7)":"rgba(15,23,42,.45)") + "'></b><b style='background:" + (t.dark?"rgba(255,255,255,.3)":"rgba(15,23,42,.2)") + "'></b></div>";
+  }
+  h += "<div style='clear:both'></div></div></div>";
+  return h;
+};
+
+App.stepsHtml = function(){
+  var h = "<div class='card cardpad steps'><div class='sitem'><div class='sno'>01</div><div class='stxt'><div class='sn'>选择程序目录</div><div class='sd'>选中软件文件夹，自动扫描其中的可执行文件</div></div></div>";
+  h += "<div class='sitem'><div class='sno' style='background:linear-gradient(135deg,#7c3aed,#a855f7)'>02</div><div class='stxt'><div class='sn'>挑选模板与选项</div><div class='sd'>10 套安装界面模板，安装位置与快捷方式可调</div></div></div>";
+  h += "<div class='sitem last'><div class='sno' style='background:linear-gradient(135deg,#0ea5e9,#22d3ee)'>03</div><div class='stxt'><div class='sn'>一键生成安装包</div><div class='sd'>单文件 EXE，目标电脑无需任何运行环境</div></div></div></div>";
+  return h;
+};
+
+App.buildCard = function(p){
+  var h = "<div class='card cardpad'><div class='ctitle'>生成安装包</div><div class='csub'>实时进度，完成后自动写入历史记录</div>";
+  h += "<div class='buildring'><svg class='ringsvg' viewBox='0 0 120 120'><circle cx='60' cy='60' r='50' fill='none' stroke='rgba(148,163,184,.28)' stroke-width='10'/>";
+  h += "<circle id='ring' cx='60' cy='60' r='50' fill='none' stroke='url(#rg)' stroke-width='10' stroke-dasharray='314' stroke-dashoffset='314'/></svg>";
+  h += "<svg class='defs'><defs><linearGradient id='rg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#4f46e5'/><stop offset='1' stop-color='#a855f7'/></linearGradient></defs></svg>";
+  h += "<div class='ringtxt'><div class='ringpct' id='pctTxt'>" + App.progress + "%</div><div class='ringsub'>PROGRESS</div></div></div>";
+  h += "<div class='bstatus' id='bstatus'>" + (App.building ? "正在生成，请稍候…" : "就绪，点击下方按钮开始") + "</div>";
+  h += "<div class='brow'><button class='btn primary' id='btnBuild' onclick=\"App.build()\" " + (App.building?"disabled":"") + " style='opacity:" + (App.building?0.6:1) + ";width:" + (App.outPath?"64%":"100%") + "'>生成安装向导程序</button>";
+  h += "<button class='btn ghost' id='btnOpen' onclick=\"App.openOut()\" style='display:" + (App.outPath?"inline-block":"none") + "'>打开文件夹</button></div>";
+  h += "<div class='log' id='log'>" + (App.log.length ? App.log.join("<br/>") : "<span style='color:#64748b'>等待开始制作…</span>") + "</div>";
+  h += "</div>";
+  return h;
+};
+
+/* ---------------------------------------------------------------- 项目管理 */
+
+App.projectsHtml = function(){
+  var S = App.state;
+  var h = "<div class='pagehead'><div class='ptitle'>项目管理</div><div class='psub'>选择、编辑或删除本机保存的项目</div>";
+  h += "<div class='right'><span class='smallbtn' style='height:32px;line-height:30px' onclick=\"App.newProject()\">＋ 新建项目</span></div></div>";
+  h += "<div class='colL' style='width:37%'><div class='card cardpad'><div class='ctitle'>全部项目</div><div class='csub'>共 " + S.projects.length + " 个项目，点击卡片切换当前项目</div><div style='height:12px'></div>";
+  if (!S.projects.length) h += "<div style='text-align:center;color:#94a3b8;padding:30px 0'>还没有项目</div>";
+  for (var i=0;i<S.projects.length;i++){
+    var p = S.projects[i], on = S.current && p.id === S.current.id;
+    h += "<div class='prow " + (on?"on":"") + "' onclick=\"App.selectProject(" + i + ")\"><div class='pn'>" + esc(p.name) + "<span class='tag'>" + (p.template+1) + " 号模板</span></div>";
+    h += "<div class='pm'>v" + esc(p.version) + " · " + (p.size>0?p.sizeText:"未选择目录") + (on?" · 当前项目":"") + "</div>";
+    h += "<div class='pa'><span class='smallbtn danger' onclick=\"App.askDeleteProject(" + i + ",event)\">删除</span></div></div>";
+  }
+  h += "</div></div>";
+  h += "<div class='colR' style='width:61%'><div class='card cardpad'>" + App.projectCard(S.current) + "</div></div><div class='clear'></div>";
+  return h;
+};
+
+/* ---------------------------------------------------------------- 历史 */
+
+App.historyHtml = function(){
+  var S = App.state, hs = S.history;
+  if (App.histIndex >= hs.length) App.histIndex = 0;
+  var e = hs.length ? hs[App.histIndex] : null;
+  var totalSize = 0;
+  for (var k=0;k<hs.length;k++) totalSize += hs[k].size;
+  var h = "<div class='pagehead'><div class='ptitle'>历史记录</div><div class='psub'>每次成功生成都会记录安装包位置与项目数据</div></div>";
+  h += "<div class='stats'>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#4f46e5,#7c3aed)'>" + icon("clock","#fff",18) + "</div><div class='v'>" + hs.length + " 条</div><div class='k'>生成记录</div></div>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#0ea5e9,#22d3ee)'>" + icon("box","#fff",18) + "</div><div class='v'>" + (totalSize>0?App.sizeText(totalSize):"0 KB") + "</div><div class='k'>安装包总量</div></div>";
+  h += "<div class='card stat'><div class='ico' style='background:linear-gradient(135deg,#f59e0b,#f97316)'>" + icon("info","#fff",18) + "</div><div class='v' style='font-size:14px;padding-top:4px'>" + (hs.length?esc(hs[0].time):"—") + "</div><div class='k'>最近生成</div></div>";
+  h += "</div>";
+  h += "<div class='colL' style='width:42%'><div class='card cardpad'><div class='ctitle'>全部记录</div><div class='csub'>共 " + hs.length + " 条</div><div style='height:12px'></div>";
+  if (!hs.length) h += "<div style='text-align:center;color:#94a3b8;padding:36px 0'>还没有生成记录，先去首页生成一次吧</div>";
+  for (var i=0;i<hs.length;i++){
+    h += "<div class='hrow " + (i===App.histIndex?"on":"") + "' onclick=\"App.histSelect(" + i + ")\"><div class='hn'>" + esc(hs[i].name) + " <span style='font-weight:normal;color:#8b9ab0'>v" + esc(hs[i].version) + "</span></div>";
+    h += "<div class='hm'>" + esc(hs[i].time) + " &nbsp;·&nbsp; " + hs[i].sizeText + " &nbsp;·&nbsp; " + (hs[i].template+1) + " 号模板</div></div>";
+  }
+  h += "</div></div>";
+  h += "<div class='colR' style='width:56%'><div class='card cardpad'><div class='ctitle'>记录详情</div><div class='csub'>安装包与本机文件位置</div><div style='height:12px'></div>";
+  if (e){
+    h += "<div class='kv'><div class='k'>软件</div><div class='v' style='font-weight:bold'>" + esc(e.name) + " v" + esc(e.version) + "</div></div>";
+    h += "<div class='kv'><div class='k'>生成时间</div><div class='v'>" + esc(e.time) + "</div></div>";
+    h += "<div class='kv'><div class='k'>安装包</div><div class='v'>" + esc(e.path) + "</div></div>";
+    h += "<div class='kv'><div class='k'>程序目录</div><div class='v'>" + esc(e.source) + "</div></div>";
+    h += "<div class='kv'><div class='k'>启动程序</div><div class='v'>" + esc(e.exe) + "</div></div>";
+    h += "<div class='kv'><div class='k'>模板</div><div class='v'>" + (e.template+1) + " 号 · " + esc(TPL[e.template] ? TPL[e.template].n : "") + "</div></div>";
+    h += "<div style='margin-top:14px'><span class='smallbtn' onclick=\"App.openPath(" + App.histIndex + ")\">打开安装包</span> &nbsp;";
+    h += "<span class='smallbtn' onclick=\"App.revealPath(" + App.histIndex + ")\">打开目录</span> &nbsp;";
+    h += "<span class='smallbtn danger' onclick=\"App.askDeleteHistory(" + App.histIndex + ",event)\">删除记录</span></div>";
+  } else {
+    h += "<div style='text-align:center;color:#94a3b8;padding:30px 0'>暂无记录</div>";
+  }
+  h += "</div></div><div class='clear'></div>";
+  return h;
+};
+
+/* ---------------------------------------------------------------- 模板 */
+
+App.templatesHtml = function(){
+  var p = App.state.current, cur = p ? p.template : 0;
+  var h = "<div class='pagehead'><div class='ptitle'>模板中心</div><div class='psub'>10 套不同排版与配色的安装向导，点击即可套用到当前项目</div></div>";
+  h += "<div class='card cardpad'><div class='tplgrid'>";
+  for (var i=0;i<TPL.length;i++){
+    var t = TPL[i];
+    h += "<div class='tplcard " + (i===cur?"on":"") + ((i%5)===4?" last":"") + "' onclick=\"App.setTemplate(" + i + ")\">" + App.thumb(t) + "<div class='nm'>" + t.n + "</div><div class='ds'>" + t.d + "</div></div>";
+  }
+  h += "<div style='clear:both'></div></div>";
+  h += "<div class='card cardpad'><div class='ctitle'>使用建议</div><div class='csub'>浅色模板适合办公与工具软件，深色模板更适合影音、开发与创意类软件</div>";
+  h += "<div style='margin-top:10px;font-size:11.5px;line-height:20px;color:#64748b'>模板决定安装向导的配色、排版与按钮形态，选定后会在首页预览与生成结果中保持一致。当前项目：" + (p ? "<b>" + esc(p.name) + "</b>（" + (cur+1) + " 号模板）" : "尚未创建项目") + "</div></div>";
+  return h;
+};
+
+App.thumb = function(t){
+  var s = "";
+  var bg = t.dark ? "#0d1524" : "#f6f9fe";
+  var panel = t.dark ? "#111a2b" : "#ffffff";
+  s += "<div class='thumb' style='background:" + bg + "'>";
+  if (t.layout === 0){
+    s += "<div class='side' style='background:" + panel + "'><div style='position:absolute;left:12%;top:14%;width:54%;height:18%;border-radius:6px;background:" + t.a + ";opacity:.9'></div><div style='position:absolute;left:12%;top:40%;width:66%;height:5px;background:rgba(120,140,170,.5);border-radius:3px'></div><div style='position:absolute;left:12%;top:48%;width:50%;height:5px;background:rgba(120,140,170,.35);border-radius:3px'></div></div>";
+    s += "<div style='position:absolute;left:44%;top:12%;right:8%;height:10px;background:rgba(120,140,170,.4);border-radius:5px'></div>";
+    s += "<div style='position:absolute;left:44%;top:30%;right:8%;height:34%;border-radius:8px;border:1px solid rgba(120,140,170,.4)'></div>";
+    s += "<div class='pill' style='background:" + t.a + "'></div>";
+  } else if (t.layout === 1){
+    s += "<div class='head' style='background:linear-gradient(90deg," + t.a + ",rgba(255,255,255,0));height:30%'></div>";
+    s += "<div style='position:absolute;left:8%;top:42%;width:48%;height:7px;background:rgba(120,140,170,.55);border-radius:4px'></div>";
+    s += "<div style='position:absolute;left:8%;top:52%;width:34%;height:6px;background:rgba(120,140,170,.35);border-radius:4px'></div>";
+    s += "<div style='position:absolute;left:8%;top:68%;right:8%;height:18%;border-radius:8px;background:" + panel + ";border:1px solid rgba(120,140,170,.35)'></div>";
+  } else if (t.layout === 2){
+    s += "<div style='position:absolute;left:8%;top:10%;right:8%;bottom:10%;background:" + panel + ";border-radius:10px;border:1px solid rgba(120,140,170,.3)'></div>";
+    s += "<div style='position:absolute;left:16%;top:20%;width:22%;height:16%;border-radius:7px;background:" + t.a + "'></div>";
+    s += "<div style='position:absolute;left:44%;top:21%;right:16%;height:7px;background:rgba(120,140,170,.55);border-radius:4px'></div>";
+    s += "<div style='position:absolute;left:16%;top:52%;right:16%;height:14%;border-radius:7px;border:1px solid rgba(120,140,170,.4)'></div>";
+    s += "<div class='pill' style='background:" + t.a + ";width:20%;right:16%;bottom:16%'></div>";
+  } else if (t.layout === 3){
+    s += "<div style='position:absolute;left:8%;top:10%;right:8%;height:52%;border-radius:10px;background:" + panel + ";border:1px solid rgba(120,140,170,.3)'></div>";
+    s += "<div style='position:absolute;left:8%;bottom:8%;right:8%;height:18%;border-radius:9px;background:linear-gradient(90deg," + t.a + ",rgba(255,255,255,0.35))'></div>";
+    s += "<div style='position:absolute;left:16%;top:22%;width:40%;height:8px;background:rgba(120,140,170,.55);border-radius:4px'></div>";
+  } else {
+    s += "<div style='position:absolute;left:0;top:0;bottom:0;width:38%;background:linear-gradient(160deg," + t.a + ",rgba(255,255,255,0));transform:skewX(-8deg);margin-left:-8%'></div>";
+    s += "<div style='position:absolute;left:46%;top:18%;right:8%;height:7px;background:rgba(120,140,170,.55);border-radius:4px'></div>";
+    s += "<div style='position:absolute;left:46%;top:30%;right:8%;height:28%;border-radius:8px;border:1px solid rgba(120,140,170,.4)'></div>"; 
+  }
+  s += "</div>";
+  return s;
+};
+
+/* ---------------------------------------------------------------- 设置 */
+
+App.settingsHtml = function(){
+  var S = App.state;
+  var h = "<div class='pagehead'><div class='ptitle'>设置中心</div><div class='psub'>外观、开机行为与运行方式</div></div>";
+  h += "<div class='colL'><div class='card cardpad'><div class='ctitle'>常规设置</div><div class='csub'>控制窗口关闭行为与系统启动项</div>";
+  h += "<div class='setrow'><div class='ctrl'><div class='sw " + (S.settings.hideToTray?"on":"") + "' onclick=\"App.tray(!App.state.settings.hideToTray)\"><i></i></div></div><div class='t'>关闭窗口后隐藏到托盘</div><div class='d'>关闭时最小化到托盘，双击图标可重新打开</div></div>";
+  h += "<div class='setrow'><div class='ctrl'><div class='sw " + (S.settings.autoStart?"on":"") + "' onclick=\"App.autostart(!App.state.settings.autoStart)\"><i></i></div></div><div class='t'>开机自动启动</div><div class='d'>登录 Windows 后自动打开安装向导制作器</div></div>";
+  h += "<div class='setrow'><div class='t'>数据保存位置</div><div class='d' style='word-break:break-all'>项目与历史记录保存在本机用户目录，不上传任何数据</div><div style='margin-top:8px'><span class='smallbtn' onclick=\"App.openDataDir()\">打开数据目录</span></div></div>";
+  h += "</div>";
+  h += "<div class='card cardpad'><div class='ctitle'>外观主题</div><div class='csub'>默认浅色，切换后立即生效并记住选择</div>";
+  h += "<div class='themepick'><div class='themebox l " + (!S.dark?"on":"") + "' onclick=\"App.dark(false)\"><div class='tt'>浅色 · 雾光</div><div class='bar'></div><div style='margin-top:8px;font-size:10px;color:#64748b'>清爽通透，适合白天使用</div></div>";
+  h += "<div class='themebox d " + (S.dark?"on":"") + "' onclick=\"App.dark(true)\"><div class='tt'>深色 · 夜航</div><div class='bar'></div><div style='margin-top:8px;font-size:10px;color:#93a3ba'>低亮度护眼，专注夜间制作</div></div></div>";
+  h += "</div></div>";
+  h += "<div class='colR'><div class='card cardpad'><div class='ctitle'>关于软件</div><div class='csub'>版本信息与产品说明</div>";
+  h += "<div style='text-align:center;padding:14px 0 6px 0'><img src='app.ico' style='width:64px;height:64px' /><div style='margin-top:8px;font-size:14px;font-weight:bold'>安装向导制作器</div><div style='font-size:10px;color:#8b9ab0;letter-spacing:1px;margin-top:3px'>VERSION 1.0.0</div></div>";
+  h += "<div style='margin-top:6px'><span class='smallbtn' style='width:100%;text-align:center' onclick=\"App.nav('about')\">查看关于页面</span></div>";
+  h += "<div style='margin-top:14px;font-size:10.5px;color:#94a3b8;line-height:18px'>单文件安装包 · 目标电脑免运行环境<br/>图标自动提取 · 10 套安装向导模板</div></div>";
+  h += "<div class='card cardpad'><div class='ctitle'>快捷操作</div>";
+  h += "<div style='margin-top:10px'><span class='smallbtn' onclick=\"App.nav('templates')\">模板中心</span> &nbsp;<span class='smallbtn' onclick=\"App.nav('history')\">历史记录</span></div></div>";
+  h += "</div><div class='clear'></div>";
+  return h;
+};
+
+/* ---------------------------------------------------------------- 关于 */
+
+App.aboutHtml = function(){
+  var h = "<div class='pagehead'><div class='ptitle'>关于软件</div><div class='psub'>本地离线运行的安装包制作工具</div></div>";
+  h += "<div class='card cardpad'>";
+  h += "<img class='aboutlogo' src='app.ico' /><div class='aboutname'>安装向导制作器</div><div class='aboutver'>V1.0.0 · SETUP STUDIO</div>";
+  h += "<div class='aboutdesc'>一个面向 Windows 软件的安装包制作工具。选择程序目录后自动识别全部 EXE，套用模板并自动提取图标，生成单文件、免运行环境的安装向导程序。</div>";
+  h += "<div style='clear:both'></div>";
+  h += "<div class='feat'>";
+  var f = ["单文件安装包，目标电脑无需 .NET 或任何运行环境","自动识别程序目录内的全部 EXE，并选择安装后启动项","自动使用所选 EXE 的图标作为安装向导图标","10 套模板：浅色 / 深色 / 卡片 / 侧栏等多种排版","覆盖安装：自动识别版本，多路径时交由用户选择并记住","项目可导出备份，每次生成都会留下历史记录与文件位置"];
+  for (var i=0;i<f.length;i++) h += "<div class='featitem'><span class='dot2'></span>" + f[i] + "</div>";
+  h += "</div>";
+  h += "<div style='border-top:1px solid rgba(148,163,184,.25);margin-top:10px;padding-top:14px'><div class='ctitle' style='font-size:12px'>技术说明</div>";
+  h += "<div style='margin-top:8px;font-size:11px;line-height:19px;color:#7b8aa3'>制作器界面由 HTML + CSS + JavaScript 渲染，窗口外壳使用原生代码实现；安装引擎与压缩数据以附加数据的形式拼接在同一个 EXE 内，运行时解压到临时目录并写入目标位置，卸载通过注册表登记的标准卸载项完成。</div></div>";
+  h += "<div style='margin-top:16px;font-size:10px;color:#94a3b8'>© 2026 优幕 · 本工具为本地离线软件，不上传任何项目数据</div>";
+  h += "</div>";
+  return h;
+};
+
+/* ---------------------------------------------------------------- 行为 */
+
+App.field = function(k, v){
+  if (!App.state.current) return;
+  App.state.current[k] = v;
+  App.persist();
+  if (k === "name" || k === "version" || k === "template" || k === "exe") App.render();
+};
+
+App.ddToggle = function(ev){
+  if (ev) ev.cancelBubble = true;
+  var m = document.getElementById("ddmenu");
+  if (!m) return;
+  if (m.style.display === "block") { m.style.display = "none"; return; }
+  var f = document.getElementById("ddface");
+  if (!f) return;
+  var r = f.getBoundingClientRect();
+  m.style.display = "block";
+  m.style.width = (r.width || 220) + "px";
+  var mh = m.offsetHeight || 0;
+  var top = r.bottom + 4;
+  if (top + mh > (window.innerHeight || 800) - 8) top = Math.max(8, r.top - mh - 4);
+  m.style.left = Math.round(r.left) + "px";
+  m.style.top = Math.round(top) + "px";
+};
+
+App.ddPick = function(v){
+  var m = document.getElementById("ddmenu");
+  if (m) m.style.display = "none";
+  App.field("exe", v);
+};
+
+App.ddClose = function(){
+  var m = document.getElementById("ddmenu");
+  if (m) m.style.display = "none";
+};
+
+App.persist = function(){
+  var p = App.state.current;
+  if (!p) return;
+  var o = { name:p.name, version:p.version, publisher:p.publisher, template:p.template, exeRel:p.exe,
+            allowChangeDir:p.allowChangeDir, desktopShortcut:p.desktopShortcut, menuShortcut:p.menuShortcut,
+            autoLaunch:p.autoLaunch, autoOverwrite:p.autoOverwrite, outDir:p.outDir };
+  try {
+    var r = JSON.parse(window.external.SaveProject(JSON.stringify(o)));
+    p.id = r.id; p.name = r.name; p.version = r.version;
+  } catch(e){}
+};
+
+App.toggle = function(k){
+  var p = App.state.current;
+  if (!p) return;
+  p[k] = !p[k];
+  App.persist();
+  App.render();
+};
+
+App.setTemplate = function(i){
+  if (!App.state.current) { App.toast("请先创建项目"); return; }
+  App.state.current.template = i;
+  App.persist();
+  App.toast("已套用 " + TPL[i].n + " 模板");
+  App.render();
+};
+
+App.newProject = function(){
+  try {
+    var st = JSON.parse(window.external.NewProject());
+    App.apply(st);
+    App.page = "home";
+    App.renderNav(); App.render();
+    App.toast("已创建项目，请填写软件信息", "ok");
+  } catch(e){ App.toast("创建项目失败", "err"); }
+};
+
+App.selectProject = function(i){
+  var p = App.state.projects[i];
+  if (!p) return;
+  try { App.apply(JSON.parse(window.external.SelectProject(p.id))); App.page = "home"; App.renderNav(); App.render(); }
+  catch(e){}
+};
+
+App.askDeleteProject = function(i, ev){
+  if (ev) ev.cancelBubble = true;
+  var p = App.state.projects[i];
+  App.confirm("删除项目", "确定删除项目「" + esc(p.name) + "」吗？已生成的安装包不会被删除。", "删除", true, function(){
+    try { App.apply(JSON.parse(window.external.DeleteProject(p.id))); App.toast("项目已删除"); } catch(e){}
+  });
+};
+
+App.selectSource = function(){
+  if (!App.state.current) { App.toast("请先创建项目"); return; }
+  try {
+    var r = JSON.parse(window.external.SelectSource());
+    if (!r.ok) return;
+    App.state.current = r.project;
+    App.toast("已识别 " + r.exes.length + " 个 EXE", "ok");
+    App.render();
+  } catch(e){}
+};
+
+App.pickOut = function(){
+  try { var r = JSON.parse(window.external.PickOutDir()); if (r.ok) { App.state.current.outDir = r.outDir; App.render(); } } catch(e){}
+};
+
+App.exportBackup = function(){
+  if (!App.state.current) { App.toast("请先创建项目"); return; }
+  try { var r = JSON.parse(window.external.ExportBackup()); if (r.ok) App.toast("已导出备份", "ok"); else if (r.error) App.toast(r.error, "err"); } catch(e){}
+};
+
+App.importBackup = function(){
+  try {
+    var r = JSON.parse(window.external.ImportBackup());
+    if (r.ok) { App.apply(r.state); App.toast("项目已导入", "ok"); }
+    else if (r.error) App.toast(r.error, "err");
+  } catch(e){}
+};
+
+App.histSelect = function(i){ App.histIndex = i; App.page = "history"; App.render(); };
+
+App.openPath = function(i){
+  var e = App.state.history[i]; if (e) window.external.OpenFile(e.path);
+};
+
+App.revealPath = function(i){
+  var e = App.state.history[i]; if (e) window.external.OpenFolder(e.path);
+};
+
+App.askDeleteHistory = function(i, ev){
+  if (ev) ev.cancelBubble = true;
+  var e = App.state.history[i];
+  App.confirm("删除记录", "确定删除「" + esc(e.name) + "」的这条生成记录吗？安装包文件不会被删除。", "删除", true, function(){
+    try {
+      var hs = JSON.parse(window.external.DeleteHistory(e.path));
+      App.state.history = hs; if (App.histIndex >= hs.length) App.histIndex = 0;
+      App.render(); App.toast("记录已删除");
+    } catch(ex){}
+  });
+};
+
+App.tray = function(v){
+  try { window.external.SetBool("hideToTray", v); App.state.settings.hideToTray = v; App.render(); } catch(e){}
+};
+
+App.autostart = function(v){
+  try { var r = JSON.parse(window.external.SetAutoStart(v)); App.state.settings.autoStart = r.autoStart; App.render(); } catch(e){}
+};
+
+App.dark = function(v){
+  try {
+    window.external.SetDark(v);
+    App.state.dark = v;
+    document.body.className = v ? "dark" : "light";
+    App.renderNav(); App.render();
+    App.toast(v ? "已切换到深色主题" : "已切换到浅色主题");
+  } catch(e){}
+};
+
+App.openDataDir = function(){
+  try { window.external.OpenFolder("%APPDATA%/YoumuSetupStudio"); } catch(e){}
+};
+
+App.openOut = function(){
+  if (!App.outPath) { App.toast("还没有生成安装包"); return; }
+  try { window.external.OpenFolder(App.outPath); } catch(e){}
+};
+
+/* 生成 */
+
+App.jumpBuild = function(){
+  if (!App.state.current) { App.newProject(); return; }
+  if (App.page !== "home") { App.page = "home"; App.renderNav(); App.render(); }
+  var el = document.getElementById("btnBuild");
+  if (el) { try { el.focus(); } catch(e){} }
+  App.build();
+};
+
+App.build = function(){
+  if (App.building) return;
+  try {
+    var r = JSON.parse(window.external.BuildStart());
+    if (!r.ok) { App.toast(r.error || "无法开始生成", "err"); return; }
+    App.building = true; App.progress = 0; App.log = []; App.outPath = "";
+    App.pushLog("开始生成…");
+    App.render();
+    App.setProgress(0);
+  } catch(e){ App.toast("启动生成失败", "err"); }
+};
+
+App.setProgress = function(pct){
+  var c = document.getElementById("ring");
+  if (c) { c.setAttribute("stroke-dashoffset", String(314 - 314 * pct / 100)); }
+  var t = document.getElementById("pctTxt"); if (t) t.innerHTML = pct + "%";
+  var bar = document.getElementById("bar"); if (bar) bar.style.width = pct + "%";
+};
+
+App.pushLog = function(line){
+  var stamp = App.now();
+  App.log.push("<span style='color:#5b708f'>" + stamp + "</span>&nbsp; " + line);
+  var box = document.getElementById("log");
+  if (box) {
+    box.innerHTML = App.log.join("<br/>");
+    box.scrollTop = 999999;
+    setTimeout(function(){ box.scrollTop = 999999; }, 0);
+  }
+};
+
+App.now = function(){
+  var d = new Date();
+  function z(n){ return n < 10 ? "0" + n : "" + n; }
+  return z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds());
+};
+
+App_onProgress = function(pct, msg){
+  var n = parseInt(pct, 10) || 0;
+  App.progress = n;
+  App.building = true;
+  App.setProgress(n);
+  var st = document.getElementById("bstatus"); if (st) st.innerHTML = "正在生成 " + n + "% · " + msg;
+  App.pushLog(msg);
+};
+
+App_onDone = function(ok, path, msg){
+  App.building = false;
+  if (ok === "1"){
+    App.outPath = path || (App.state.current ? App.state.current.outDir : "");
+    App.pushLog("<span style='color:#34d399'>✓ 生成完成：" + path + "</span>");
+    App.toast("安装包已生成", "ok");
+    try { App.apply(JSON.parse(window.external.GetState())); } catch(e){}
+    App.render();
+    App.setProgress(100);
+    var st = document.getElementById("bstatus"); if (st) st.innerHTML = msg || "生成完成";
+  } else {
+    App.pushLog("<span style='color:#f87171'>✗ 生成失败：" + msg + "</span>");
+    App.toast("生成失败：" + msg, "err");
+    App.render();
+  }
+};
+
+App_onTestBuild = function(){ App.build(); };
+
+App_probe = function(){ var m=document.getElementById('main'); return m.scrollHeight + "|" + m.clientHeight + "|" + document.body.scrollHeight; };
+
+App_onWindowState = function(v){
+  var b = document.getElementById("btnMax");
+  if (!b) return;
+  if (v === "1") b.innerHTML = "<svg viewBox='0 0 24 24'><rect x='8' y='8' width='10' height='10' stroke='currentColor' stroke-width='1.8' fill='none'/><rect x='5' y='5' width='10' height='10' stroke='currentColor' stroke-width='1.8' fill='none'/></svg>";
+  else b.innerHTML = "<svg viewBox='0 0 24 24'><rect x='6' y='6' width='12' height='12' stroke='currentColor' stroke-width='1.8' fill='none'/></svg>";
+};
+
+/* 窗口 */
+
+App.min = function(){ try { window.external.Minimize(); } catch(e){} };
+App.max = function(){ try { window.external.ToggleMax(); } catch(e){} };
+App.close = function(){ try { window.external.CloseApp(); } catch(e){} };
+App.drag = function(ev){
+  ev = ev || window.event;
+  var t = ev.target || ev.srcElement;
+  while (t && t !== document.body){
+    if (t.className && String(t.className).indexOf("wbtn") >= 0) return;
+    t = t.parentNode;
+  }
+  try { window.external.StartDrag(); } catch(e){}
+};
+
+/* 弹窗 / 提示 */
+
+App.confirm = function(title, body, okText, danger, fn){
+  App.modalFn = fn;
+  var m = document.getElementById("modal");
+  m.innerHTML = "<div class='ic'>!</div><div class='mt'>" + title + "</div><div class='mb'>" + body + "</div>"
+    + "<div class='mf'><button class='btn ghost' onclick='App.modalClose()'>取消</button>"
+    + "<button class='btn " + (danger?"danger":"primary") + "' onclick='App.modalOk()'>" + okText + "</button></div>";
+  document.getElementById("mask").className = "show";
+};
+
+App.modalOk = function(){
+  var fn = App.modalFn;
+  App.modalClose();
+  if (fn) fn();
+};
+
+App.modalClose = function(){
+  App.modalFn = null;
+  document.getElementById("mask").className = "";
+};
+
+App.toast = function(msg, kind){
+  var t = document.getElementById("toast");
+  t.innerHTML = "<div class='toastbox " + (kind||"") + "'>" + msg + "</div>";
+  if (App._tt) clearTimeout(App._tt);
+  App._tt = setTimeout(function(){ t.innerHTML = ""; }, 2600);
+};
+
+App.sizeText = function(n){
+  if (n >= 1048576) return (n/1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n/1024) + " KB";
+  return n + " B";
+};
+
+App.sizeHtml = function(n){
+  var t = App.sizeText(n), i = t.lastIndexOf(" ");
+  if (i < 0) return esc(t);
+  return esc(t.substring(0, i)) + "<span class='u'>" + esc(t.substring(i + 1)) + "</span>";
+};
+</script>
+</body>
+</html>

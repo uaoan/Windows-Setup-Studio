@@ -1,0 +1,17 @@
+{
+  "name": "演示软件",
+  "version": "1.0.0",
+  "publisher": "优幕工作室",
+  "sourceDir": "D:\\Code---Project\\安装向导程序\\build\\sample",
+  "exeRel": "DemoApp.exe",
+  "iconPath": "D:\\Code---Project\\安装向导程序\\assets\\builder.ico",
+  "outDir": "D:\\Code---Project\\安装向导程序\\dist",
+  "template": 0,
+  "allowChangeDir": true,
+  "desktopShortcut": true,
+  "menuShortcut": true,
+  "autoLaunch": false,
+  "autoOverwrite": true,
+  "appId": "{11112222-3333-4444-5555-666677778888}",
+  "size": 0
+}

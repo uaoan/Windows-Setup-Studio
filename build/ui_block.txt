@@ -1,0 +1,239 @@
+        private void BuildUi()
+        {
+            // ---------------- 左侧栏
+            plist = new UiProjectList();
+            plist.SetBounds(12, 124, 248, 468);
+            plist.SelectionChanged += delegate { SelectProject(); };
+            plist.DeleteRequested += delegate { DeleteCurrentProject(); };
+            Controls.Add(plist);
+
+            btnNew = Btn("＋  新建项目", 20, 640, 232, 44, true, false);
+            btnNew.Click += delegate { NewProject(); };
+            Controls.Add(btnNew);
+
+            btnImport = Btn("导入备份", 20, 694, 112, 38, false, false);
+            btnImport.Click += delegate { ImportBackup(); };
+            Controls.Add(btnImport);
+
+            btnExport = Btn("导出备份", 132, 694, 112, 38, false, false);
+            btnExport.Click += delegate { ExportBackup(); };
+            Controls.Add(btnExport);
+
+            // ---------------- 顶部标题
+            lblProjTitle = Lbl("", 296, 14, 640, 34, 21f, true);
+            lblProjTitle.ForeColor = Pal.Text;
+            Controls.Add(lblProjTitle);
+
+            lblProjSub = Lbl("", 296, 50, 700, 20, 11f, false);
+            lblProjSub.ForeColor = Pal.Sub;
+            Controls.Add(lblProjSub);
+
+            btnSave = Btn("保存项目", 1018, 20, 92, 32, false, false);
+            btnSave.Click += delegate { SaveCurrent(); Log("已保存项目 " + (current == null ? "" : current.Name)); };
+            Controls.Add(btnSave);
+
+            btnDelete = Btn("删除项目", 1118, 20, 102, 32, false, true);
+            btnDelete.Click += delegate { DeleteCurrentProject(); };
+            Controls.Add(btnDelete);
+
+            // ---------------- 基本信息
+            UiCard c1 = Card("基本信息", "软件名同时用作安装目录名与快捷方式名", 292, 88, 556, 168);
+            Controls.Add(c1);
+            c1.Controls.Add(Lbl("软件名称", 18, 44, 200, 16, 11f, false));
+            txtName = Field(18, 62, 520, 36, "例如：优幕");
+            txtName.ValueChanged += delegate { OnFieldChanged(); };
+            c1.Controls.Add(txtName);
+
+            c1.Controls.Add(Lbl("版本号", 18, 110, 120, 16, 11f, false));
+            txtVersion = Field(18, 128, 180, 36, "1.0.0");
+            txtVersion.ValueChanged += delegate { OnFieldChanged(); };
+            c1.Controls.Add(txtVersion);
+
+            c1.Controls.Add(Lbl("发布者", 214, 110, 120, 16, 11f, false));
+            txtPublisher = Field(214, 128, 326, 36, "可留空");
+            txtPublisher.ValueChanged += delegate { OnFieldChanged(); };
+            c1.Controls.Add(txtPublisher);
+
+            // ---------------- 安装源
+            UiCard c2 = Card("安装源（软件目录）", "该目录下的全部文件都会被写入安装包", 292, 268, 556, 196);
+            Controls.Add(c2);
+            c2.Controls.Add(Lbl("程序目录", 18, 38, 120, 16, 11f, false));
+            txtSource = Field(18, 54, 404, 36, "选择要打包的文件夹");
+            txtSource.ReadOnlyField = true;
+            c2.Controls.Add(txtSource);
+
+            btnBrowse = Btn("选择…", 430, 54, 108, 36, false, false);
+            btnBrowse.Click += delegate { BrowseSource(); };
+            c2.Controls.Add(btnBrowse);
+
+            c2.Controls.Add(Lbl("启动程序", 18, 96, 120, 16, 11f, false));
+            cbExe = new UiSelect();
+            cbExe.SetBounds(18, 112, 404, 36);
+            cbExe.SelectedIndexChanged += delegate { OnExeChanged(); };
+            c2.Controls.Add(cbExe);
+
+            btnRescan = Btn("刷新", 430, 112, 108, 36, false, false);
+            btnRescan.Click += delegate { ScanExes(); };
+            c2.Controls.Add(btnRescan);
+
+            picIcon = new UiIconBox();
+            picIcon.SetBounds(18, 156, 30, 30);
+            c2.Controls.Add(picIcon);
+
+            lblSize = Lbl("未选择程序目录", 58, 154, 480, 22, 11f, false);
+            lblSize.ForeColor = Pal.Sub;
+            c2.Controls.Add(lblSize);
+
+            // ---------------- 安装选项
+            UiCard c3 = Card("安装选项", "自动覆盖：多安装路径时不自作主张，交给用户选择并记住", 292, 476, 556, 170);
+            Controls.Add(c3);
+            chkAllowDir = Toggle("允许修改安装位置", 18, 38);
+            chkAllowDir.CheckedChanged += delegate { OnFieldChanged(); };
+            c3.Controls.Add(chkAllowDir);
+
+            chkAutoOverwrite = Toggle("自动覆盖安装", 286, 38);
+            chkAutoOverwrite.CheckedChanged += delegate { OnFieldChanged(); };
+            c3.Controls.Add(chkAutoOverwrite);
+
+            chkDesktop = Toggle("创建桌面快捷方式", 18, 78);
+            chkDesktop.CheckedChanged += delegate { OnFieldChanged(); };
+            c3.Controls.Add(chkDesktop);
+
+            chkMenu = Toggle("创建开始菜单快捷方式", 286, 78);
+            chkMenu.CheckedChanged += delegate { OnFieldChanged(); };
+            c3.Controls.Add(chkMenu);
+
+            chkAutoLaunch = Toggle("安装完成后自动启动", 18, 118);
+            chkAutoLaunch.CheckedChanged += delegate { OnFieldChanged(); };
+            c3.Controls.Add(chkAutoLaunch);
+
+            // ---------------- 生成
+            UiCard c4 = Card("生成", "单文件 EXE，内置安装引擎", 292, 658, 556, 142);
+            Controls.Add(c4);
+            c4.Controls.Add(Lbl("输出目录", 18, 36, 90, 16, 11f, false));
+            txtOut = Field(18, 52, 404, 34, "选择输出目录");
+            txtOut.ReadOnlyField = true;
+            c4.Controls.Add(txtOut);
+
+            btnOut = Btn("选择…", 430, 52, 108, 34, false, false);
+            btnOut.Click += delegate { PickOutDir(); };
+            c4.Controls.Add(btnOut);
+
+            btnBuild = Btn("生成安装向导 EXE", 18, 94, 186, 36, true, false);
+            btnBuild.Click += delegate { StartBuild(); };
+            c4.Controls.Add(btnBuild);
+
+            progress = new UiProgress();
+            progress.SetBounds(214, 96, 196, 32);
+            progress.ShowPercent = true;
+            c4.Controls.Add(progress);
+
+            lblStatus = Lbl("就绪", 416, 96, 124, 32, 10.5f, false);
+            lblStatus.ForeColor = Pal.Sub;
+            c4.Controls.Add(lblStatus);
+
+            // ---------------- 模板
+            UiCard c5 = Card("模板风格", "10 套排版与配色，点一下即时切换", 868, 88, 352, 214);
+            Controls.Add(c5);
+            tiles = new UiTiles();
+            tiles.SetBounds(18, 44, 316, 124);
+            tiles.Picked += delegate
+            {
+                if (current == null) return;
+                current.Template = tiles.Selected;
+                RefreshPreview();
+                RefreshTiles();
+                MarkDirty();
+            };
+            c5.Controls.Add(tiles);
+
+            lblTplName = Lbl("", 18, 170, 316, 24, 10.5f, false);
+            lblTplName.ForeColor = Pal.Sub;
+            c5.Controls.Add(lblTplName);
+
+            // ---------------- 预览
+            UiCard c6 = Card("预览", "首屏效果，与安装包内一致", 868, 314, 352, 292);
+            Controls.Add(c6);
+            preview = new UiCanvas();
+            preview.SetBounds(14, 42, 324, 236);
+            preview.Paint += delegate(object s, PaintEventArgs e) { DrawPreview(e.Graphics, ((Control)s).ClientRectangle); };
+            c6.Controls.Add(preview);
+
+            // ---------------- 日志
+            UiCard c7 = Card("运行日志", "构建过程与结果", 868, 618, 352, 182);
+            Controls.Add(c7);
+            log = new UiConsole();
+            log.SetBounds(14, 44, 324, 126);
+            c7.Controls.Add(log);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.Clear(Pal.Bg);
+
+            // 侧栏
+            RectangleF side = new RectangleF(0, 0, 272, Height);
+            using (LinearGradientBrush b = new LinearGradientBrush(side, Pal.SideTop, Pal.SideBottom, 0f))
+                g.FillRectangle(b, side);
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(255, 255, 255, 26)))
+                g.FillRectangle(b, new RectangleF(24, 88, 224, 1));
+
+            Dr.Txt(g, "安装向导", 20f, FontStyle.Bold, Color.White, new RectangleF(26, 22, 220, 30),
+                StringAlignment.Near, StringAlignment.Near);
+            Dr.Txt(g, "SETUP STUDIO  ·  制作器", 10f, FontStyle.Regular, Color.FromArgb(140, 160, 190),
+                new RectangleF(26, 54, 220, 18), StringAlignment.Near, StringAlignment.Near);
+            Dr.Txt(g, "项目", 10.5f, FontStyle.Regular, Color.FromArgb(150, 170, 200),
+                new RectangleF(26, 98, 200, 18), StringAlignment.Near, StringAlignment.Near);
+
+            using (SolidBrush b = new SolidBrush(Color.FromArgb(120, 150, 180, 210)))
+                g.FillRectangle(b, new RectangleF(256, 700, 1, 0));
+        }
+
+        private UiCard Card(string title, string sub, int x, int y, int w, int h)
+        {
+            UiCard c = new UiCard();
+            c.Title = title;
+            c.Sub = sub;
+            c.SetBounds(x, y, w, h);
+            return c;
+        }
+
+        private UiLabel Lbl(string text, int x, int y, int w, int h, float size, bool bold)
+        {
+            UiLabel l = new UiLabel();
+            l.Text = text;
+            l.FontSize = size;
+            l.FontStyleValue = bold ? FontStyle.Bold : FontStyle.Regular;
+            l.ForeColor = bold ? Pal.Text : Pal.Sub;
+            l.SetBounds(x, y, w, h);
+            return l;
+        }
+
+        private UiField Field(int x, int y, int w, int h, string placeholder)
+        {
+            UiField f = new UiField();
+            f.Placeholder = placeholder;
+            f.SetBounds(x, y, w, h);
+            return f;
+        }
+
+        private UiButton Btn(string text, int x, int y, int w, int h, bool primary, bool danger)
+        {
+            UiButton b = new UiButton();
+            b.Text = text;
+            b.Primary = primary;
+            b.Danger = danger;
+            b.SetBounds(x, y, w, h);
+            return b;
+        }
+
+        private UiToggle Toggle(string text, int x, int y)
+        {
+            UiToggle t = new UiToggle();
+            t.Text = text;
+            t.SetBounds(x, y, 250, 36);
+            return t;
+        }
+
