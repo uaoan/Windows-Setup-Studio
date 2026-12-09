@@ -277,28 +277,6 @@ namespace YoumuSetup
             }
         }
 
-        public static int Tar(string args)
-        {
-            string tar = Path.Combine(Environment.SystemDirectory, "tar.exe");
-            if (!File.Exists(tar)) tar = "tar.exe";
-            ProcessStartInfo psi = new ProcessStartInfo(tar, args);
-            psi.UseShellExecute = false;
-            psi.CreateNoWindow = true;
-            psi.RedirectStandardError = true;
-            using (Process p = Process.Start(psi))
-            {
-                string err = p.StandardError.ReadToEnd();
-                if (!p.WaitForExit(180000))
-                {
-                    try { p.Kill(); } catch { }
-                    throw new Exception("解压超时");
-                }
-                if (p.ExitCode != 0 && err.Length > 0)
-                    throw new Exception("解压失败：" + err.Trim());
-                return p.ExitCode;
-            }
-        }
-
         private static void CopyTree(string source, string target, long expectedSize, Action<int, string, string> report)
         {
             string[] files = Directory.GetFiles(source, "*", SearchOption.AllDirectories);

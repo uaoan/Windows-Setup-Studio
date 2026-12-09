@@ -481,7 +481,7 @@ namespace YoumuSetup.Builder
         {
             Project p = Cur;
             StringBuilder sb = new StringBuilder();
-            sb.Append("{\"version\":\"1.0.0\",\"dark\":").Append(Pal.IsDark ? "true" : "false");
+            sb.Append("{\"version\":\"1.0.1\",\"dark\":").Append(Pal.IsDark ? "true" : "false");
             sb.Append(",\"settings\":{\"hideToTray\":").Append(AppSettings.Load().HideToTray ? "true" : "false");
             sb.Append(",\"autoStart\":").Append(AppSettings.IsAutoStart() ? "true" : "false").Append("}");
             sb.Append(",\"projects\":[");

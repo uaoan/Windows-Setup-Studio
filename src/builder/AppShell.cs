@@ -603,7 +603,7 @@ namespace YoumuSetup.Builder
             };
             dataCard.Controls.Add(clearHist);
 
-            lblVersionSetting = Lbl("安装向导制作器 v1.0.0", 920, 480, 344, 24, 10.5f, 2);
+            lblVersionSetting = Lbl("安装向导制作器 v1.0.1", 920, 480, 344, 24, 10.5f, 2);
             settingsPage.Controls.Add(lblVersionSetting);
         }
 
@@ -648,7 +648,7 @@ namespace YoumuSetup.Builder
             Dr.Txt(g, "安装向导制作器", 14f, FontStyle.Bold, Pal.SideText, new RectangleF(16, 152, 212, 26), StringAlignment.Center, StringAlignment.Near);
             Dr.Txt(g, "轻松制作专业的安装向导", 9.5f, FontStyle.Regular, Pal.Sub, new RectangleF(16, 178, 212, 20), StringAlignment.Center, StringAlignment.Near);
 
-            Dr.Txt(g, "v1.0.0  ·  UYOU", 9f, FontStyle.Regular, Pal.Faint, new RectangleF(16, 792, 212, 20), StringAlignment.Center, StringAlignment.Near);
+            Dr.Txt(g, "v1.0.1  ·  UYOU", 9f, FontStyle.Regular, Pal.Faint, new RectangleF(16, 792, 212, 20), StringAlignment.Center, StringAlignment.Near);
         }
 
         private void DrawAbout(Graphics g, Rectangle area)
@@ -656,7 +656,7 @@ namespace YoumuSetup.Builder
             g.SmoothingMode = SmoothingMode.AntiAlias;
             if (logoImage != null) g.DrawImage(logoImage, new RectangleF(56, 74, 110, 110));
             Dr.Txt(g, "安装向导制作器", 26f, FontStyle.Bold, Pal.Text, new RectangleF(190, 92, 560, 40), StringAlignment.Near, StringAlignment.Near);
-            Dr.Txt(g, "v1.0.0  ·  SETUP STUDIO", 11f, FontStyle.Regular, Pal.Sub, new RectangleF(190, 134, 500, 22), StringAlignment.Near, StringAlignment.Near);
+            Dr.Txt(g, "v1.0.1  ·  SETUP STUDIO", 11f, FontStyle.Regular, Pal.Sub, new RectangleF(190, 134, 500, 22), StringAlignment.Near, StringAlignment.Near);
 
             string intro = "一个面向 Windows 软件的安装包制作工具：选择软件目录即可自动识别全部 exe，生成单文件、免运行环境的安装向导程序。";
             Dr.TxtWrap(g, intro, 11.5f, FontStyle.Regular, Pal.Sub, new RectangleF(190, 166, 700, 56));

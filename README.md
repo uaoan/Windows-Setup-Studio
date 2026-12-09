@@ -12,7 +12,7 @@
 ![.NET Framework](https://img.shields.io/badge/.NET%20Framework-4.0%2B-512BD4?logo=dotnet&logoColor=white)
 ![Single EXE](https://img.shields.io/badge/Output-Single%20EXE-6f42c1)
 ![Templates](https://img.shields.io/badge/Templates-10-ff69b4)
-![Version](https://img.shields.io/badge/Version-1.0.0-7c3aed)
+![Version](https://img.shields.io/badge/Version-1.0.1-7c3aed)
 
 [下载与发布](../../releases) · [界面预览](#界面预览) · [模板中心](#模板中心) · [支持作者](#支持作者)
 

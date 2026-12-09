@@ -126,9 +126,25 @@ namespace YoumuSetup.Builder
 
         public static void Save(Project p)
         {
+            // 项目文件名与软件名称解耦：名称随时可改，文件本身保持唯一，
+            // 否则把“新项目”改名后，再新建“新项目”会写到同一个文件并覆盖旧项目。
             if (string.IsNullOrEmpty(p.FilePath))
-                p.FilePath = Path.Combine(Dir, SafeName(p.Name) + ".json");
-            File.WriteAllText(p.FilePath, p.ToJson(), new UTF8Encoding(false));
+                p.FilePath = Path.Combine(Dir, "project-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + "-" +
+                    Guid.NewGuid().ToString("N").Substring(0, 8) + ".json");
+            string text = p.ToJson();
+            string tmp = p.FilePath + ".tmp";
+            File.WriteAllText(tmp, text, new UTF8Encoding(false));
+            try
+            {
+                if (File.Exists(p.FilePath)) File.Replace(tmp, p.FilePath, null);
+                else File.Move(tmp, p.FilePath);
+            }
+            catch
+            {
+                // 某些文件系统不支持 File.Replace，退回到覆盖写入
+                File.Copy(tmp, p.FilePath, true);
+                try { File.Delete(tmp); } catch { }
+            }
         }
 
         public static void Delete(Project p)
